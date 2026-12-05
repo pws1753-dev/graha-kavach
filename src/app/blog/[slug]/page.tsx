@@ -8,6 +8,7 @@ import { ShareButtons } from "@/components/blog/share-buttons";
 import { BlogCard } from "@/components/blog/blog-card";
 
 import { buildSeoMetadata } from "@/lib/seo/metadata";
+import { getArticleSnippet } from "@/lib/seo/article-snippets";
 import { cleanPostContent, extractFaqs } from "@/lib/wordpress/post-content";
 import { homeBuyingGuidePath, homeExtinguisherGuides } from "@/lib/seo/fire-extinguisher-guides";
 import {
@@ -35,6 +36,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   const cleanTitle = stripHtml(post.title);
   const cleanExcerpt = stripHtml(post.excerpt) || cleanTitle;
   const featuredImgUrl = post.featuredImage?.node?.sourceUrl;
+  const snippet = getArticleSnippet(post.slug);
   const categoryNames = post.categories?.nodes.map((c) => c.name.toLowerCase()) || [];
   const keywords = [
     ...categoryNames,
@@ -45,7 +47,13 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   ];
 
   return buildSeoMetadata({
-    seo: post.seo,
+    seo: snippet ? {
+      ...post.seo,
+      title: snippet.title,
+      metaDesc: snippet.description,
+      opengraphTitle: snippet.title,
+      opengraphDescription: snippet.description,
+    } : post.seo,
     fallbackTitle: cleanTitle,
     fallbackDescription: cleanExcerpt,
     path: `/blog/${post.slug}`,

@@ -1,6 +1,7 @@
 import { siteConfig } from "@/lib/config/site";
 import { SOCIAL_PROFILES } from "@/lib/config/social";
 import { stripHtml } from "@/lib/wordpress/format";
+import { decimalToMinorUnits } from "@/lib/woocommerce/adapters";
 import type { WooProduct } from "@/lib/woocommerce/types";
 import type { WooReview as WooProductReview } from "@/lib/woocommerce/types";
 
@@ -129,19 +130,24 @@ export function buildProductSchema(
   reviews: WooProductReview[] = [],
   specs: string[][] = []
 ) {
-  if (!product) return null;
+  if (!product || product.status !== "publish") return null;
 
   const cleanName = stripHtml(product.name);
   const cleanDescription = stripHtml(product.short_description || product.description);
-  const price = product.sale_price || product.price || "2499";
-  const inStock = product.stock_status === "instock";
+  const priceMinor = decimalToMinorUnits(product.price);
+  const availability = {
+    instock: "InStock",
+    onbackorder: "BackOrder",
+    outofstock: "OutOfStock",
+  }[product.stock_status];
 
   // Only include aggregateRating if real approved reviews exist!
   const hasApprovedReviews = reviews.length > 0 && product.rating_count > 0;
-  const aggregateRating = hasApprovedReviews
+  const averageRating = Number(product.average_rating);
+  const aggregateRating = hasApprovedReviews && averageRating >= 1 && averageRating <= 5
     ? {
         "@type": "AggregateRating",
-        ratingValue: product.average_rating || "5.0",
+        ratingValue: averageRating,
         reviewCount: product.rating_count,
         bestRating: "5",
         worstRating: "1",
@@ -187,50 +193,20 @@ export function buildProductSchema(
     description: cleanDescription,
     image: product.images.map((img: { src: string }) => img.src),
     sku: product.sku || `GK-${product.id}`,
-    mpn: "GK-KIT-001",
     brand: {
       "@type": "Brand",
       name: "Graha Kavach",
     },
-    offers: {
+    offers: priceMinor === null ? undefined : {
       "@type": "Offer",
       url: `${BASE_URL}/fire-safety-kit`,
       priceCurrency: "INR",
-      price: price,
-      priceValidUntil: "2027-12-31",
+      price: (priceMinor / 100).toFixed(2),
       itemCondition: "https://schema.org/NewCondition",
-      shippingDetails: {
-        "@type": "OfferShippingDetails",
-        shippingRate: { "@type": "MonetaryAmount", value: "0", currency: "INR" },
-        shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
-        deliveryTime: {
-          "@type": "ShippingDeliveryTime",
-          handlingTime: {
-            "@type": "QuantitativeValue",
-            minValue: 0,
-            maxValue: 1,
-            unitCode: "DAY",
-          },
-          transitTime: {
-            "@type": "QuantitativeValue",
-            minValue: 3,
-            maxValue: 7,
-            unitCode: "DAY",
-          },
-        },
-      },
-      availability: inStock
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
+      availability: `https://schema.org/${availability}`,
       seller: {
         "@type": "Organization",
         name: "Speciality Geochem",
-      },
-      hasMerchantReturnPolicy: {
-        "@type": "MerchantReturnPolicy",
-        applicableCountry: "IN",
-        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-        merchantReturnDays: 7,
       },
     },
     aggregateRating,

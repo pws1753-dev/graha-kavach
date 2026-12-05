@@ -84,6 +84,13 @@ const nextConfig: NextConfig = {
       { source: "/about-us", destination: "/about", permanent: true },
       { source: "/our-product", destination: "/fire-safety-kit", permanent: true },
       { source: "/blogs", destination: "/blog", permanent: true },
+      { source: "/standard-fire-extinguisher-combo-kit", destination: "/fire-safety-kit", permanent: true },
+      { source: "/fire-extinguisher-for-home", destination: "/", permanent: true },
+      { source: "/fire-extinguisher-for-car", destination: "/blog/car-vs-home-fire-extinguisher-why-one-cylinder-cant-do-both-jobs", permanent: true },
+      { source: "/aff-fire-ball", destination: "/blog/fire-extinguisher-ball-how-it-works-where-to-use-it-is-it-worth-buying", permanent: true },
+      { source: "/fire-blanket", destination: "/blog/fire-blanket-for-kitchen-how-it-works-and-helps", permanent: true },
+      { source: "/how-to-choose-fire-extinguisher-for-home", destination: "/blog/fire-extinguisher-for-home-buying-guide-india", permanent: true },
+      { source: "/blog/fire-extinguisher-manufacturers-in-india-how-to-choose-the-right-one-2026-guide-2", destination: "/blog/fire-extinguisher-manufacturers-in-india-how-to-choose-the-right-one-2026-guide", permanent: true },
       // There is no paginated blog yet: /blog/page/2 used to 307 to the home page.
       { source: "/blog/page/:page", destination: "/blog", permanent: true },
     ];
