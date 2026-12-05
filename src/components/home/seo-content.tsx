@@ -2,6 +2,17 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { homeBuyingGuidePath, homeExtinguisherGuides } from "@/lib/seo/fire-extinguisher-guides";
+import { agentSiteTopicNames, agentSiteTopics } from "@/lib/agent/site-information";
+
+const topicFormAttributes = {
+  toolname: "open_graha_kavach_page",
+  tooldescription: "Open the official Graha Kavach page for a product, safety guide, article or support topic.",
+  toolautosubmit: "",
+};
+
+const topicInputAttributes = {
+  toolparamdescription: "The topic of the official page to open.",
+};
 
 const linkClass = "font-medium text-primary underline underline-offset-4 hover:text-primary-hover";
 
@@ -98,6 +109,19 @@ export function HomeSeoContent() {
             <Link className="mt-2 inline-flex font-semibold text-primary underline underline-offset-4" href="/fire-safety-kit">Shop the 3-in-1 Home Fire Safety Kit</Link>
           </div>
         </details>
+
+        <form action="/api/site-information" method="get" {...topicFormAttributes} className="mt-6 flex max-w-xl flex-wrap items-end gap-3">
+          <div className="min-w-0 grow">
+            <label htmlFor="site-information-topic" className="block text-sm font-medium">Find product information or help</label>
+            <select id="site-information-topic" name="topic" required defaultValue="" {...topicInputAttributes} className="mt-1 w-full rounded-md border border-border bg-white px-3 py-2 text-sm">
+              <option value="" disabled>Choose a topic</option>
+              {agentSiteTopicNames.map((topic) => (
+                <option key={topic} value={topic}>{agentSiteTopics[topic].title}</option>
+              ))}
+            </select>
+          </div>
+          <button type="submit" className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white">Open page</button>
+        </form>
       </Container>
     </section>
   );
