@@ -21,6 +21,7 @@ import { brandAssets } from "@/lib/config/brand";
 import { siteConfig } from "@/lib/config/site";
 import { WishlistProvider } from "@/lib/wishlist/wishlist-context";
 import { getGlobalSiteSettings } from "@/lib/wordpress/adapters";
+import { WebMcpTools } from "@/components/agent/webmcp-tools";
 import "./globals.css";
 
 // Fonts live in the repo (src/fonts), not on Google Fonts: a build must never depend on a
@@ -103,6 +104,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
        * overlay is open and is read by the header, the tab bar and the drawer.
        */}
       <body className="flex min-h-full flex-col bg-white text-foreground">
+        <WebMcpTools />
         <GoogleTagManagerNoScript />
         <GoogleTags />
         <MetaPixel />

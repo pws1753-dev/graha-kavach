@@ -19,7 +19,6 @@ import { getProductReviews } from "@/lib/woocommerce/reviews";
 import {
   getHomePage,
   getProductContent,
-  getSafetyGuides,
   getTestimonials,
 } from "@/lib/wordpress/adapters";
 import { stripHtml } from "@/lib/wordpress/format";
@@ -39,7 +38,7 @@ export const revalidate = 60;
 
 const SITE_URL = siteConfig.frontendUrl.replace(/\/$/, "");
 const HOME_H1 = "Fire Extinguisher for Home: Protection Built for Indian Homes";
-const HOME_FEATURE_TITLE = "Why this is the best fire extinguisher for home use";
+const HOME_FEATURE_TITLE = "Where the three fire safety tools fit in your home";
 const HOME_INTRO =
   "Buy a 2 kg ABC fire extinguisher for home, packed with an automatic fire ball and a fire blanket in one complete kit. Made in Udaipur by Speciality Geochem, with free delivery and cash on delivery across India.";
 
@@ -53,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
     fallbackImage: productImage,
     fallbackTitle: "Fire Extinguisher for Home in India | Graha Kavach",
     fallbackDescription:
-      "Buy a fire extinguisher for home online in India. ABC extinguisher with an automatic fire ball and fire blanket in one box. ₹2,499, free delivery and COD.",
+      "Explore Graha Kavach’s 2 kg ABC fire extinguisher for home in India. Compare sizes and types, and see what comes with the fire ball and blanket kit.",
     path: "/",
     keywords: [
       "home fire safety kit",
@@ -224,7 +223,7 @@ export default async function Home() {
   const [product, codAdvance] = await Promise.all([getPrimaryProduct(), getCodAdvanceConfig()]);
   const summary = wooProductToSummary(product);
 
-  const [homePage, productContent, reviews, testimonials, safetyGuides] = await Promise.all([
+  const [homePage, productContent, reviews, testimonials] = await Promise.all([
     getHomePage().catch((err) => {
       console.error("Failed to load homePage from CMS:", err);
       return null;
@@ -239,10 +238,6 @@ export default async function Home() {
     }),
     getTestimonials(9).catch((err) => {
       console.error("Failed to load testimonials:", err);
-      return [];
-    }),
-    getSafetyGuides(8).catch((err) => {
-      console.error("Failed to load safety guides:", err);
       return [];
     }),
   ]);
@@ -265,7 +260,7 @@ export default async function Home() {
   const heroTitle =
     homePage?.heroTitle ||
     productContent?.headline ||
-    "Three layers of fire preparedness. One complete kit.";
+    HOME_H1;
 
   const heroDescription =
     homePage?.heroDescription ||
@@ -327,7 +322,7 @@ export default async function Home() {
   };
 
   return (
-    <main>
+    <main id="main">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
@@ -422,9 +417,7 @@ export default async function Home() {
         certifications={productContent?.certifications ?? []}
       />
 
-      <SafetyGuides
-        guides={safetyGuides.map((g) => ({ id: g.id, title: g.title, summary: g.summary }))}
-      />
+      <SafetyGuides />
 
       <ReviewsOrCommitment reviews={reviews} testimonials={testimonials} />
 

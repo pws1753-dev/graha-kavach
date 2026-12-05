@@ -87,6 +87,12 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/",
+        headers: [
+          { key: "Link", value: '</index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="service-desc"; type="text/plain"' },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           {

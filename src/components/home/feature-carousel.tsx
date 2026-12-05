@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils/cn";
 
 /*
@@ -54,11 +54,12 @@ export function FeatureCarousel({ slides, autoplaySeconds, label = "Featured" }:
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
 
   const count = slides.length;
-  const loop = count > 1;
+  const loop = mounted && count > 1;
   // Enough clones to cover the widest peek (~2.x slides visible at once).
-  const clones = Math.min(3, count);
+  const clones = loop ? Math.min(3, count) : 0;
 
   const extended = useMemo(() => {
     if (!loop) return slides;
@@ -272,7 +273,7 @@ export function FeatureCarousel({ slides, autoplaySeconds, label = "Featured" }:
             key={slide.key}
             role="group"
             aria-roledescription="slide"
-            aria-label={`${(position % count) + 1} of ${count}`}
+            aria-label={`${((position - clones + count) % count) + 1} of ${count}`}
             // Sized so two slides fill the window on a wide screen with a
             // third peeking in at the edge — a phone gets one slide and a
             // preview of the next.

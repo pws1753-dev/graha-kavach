@@ -177,11 +177,14 @@ import {
 } from "@/lib/seo/structured-data";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { product } = await getKitData();
+  const product = await getPrimaryProduct().catch((error: unknown) => {
+    if (isNotFound(error)) notFound();
+    throw error;
+  });
   // The on-page H1 comes from the CMS headline; the search title is written for the query people type.
   const title = "Fire Safety Kit for Home: 3-in-1 Combo | Graha Kavach";
   const description =
-    "Graha Kavach fire safety kit for home: a 3-in-1 fire extinguisher combo with ABC extinguisher, automatic fire ball, fire blanket and wall mounts. ₹2,499, COD.";
+    "Shop the Graha Kavach 3-in-1 home fire safety kit with a 2 kg ABC extinguisher, fire ball, fire blanket and wall mounts. Check price, stock and delivery.";
 
   return buildSeoMetadata({
     fallbackTitle: title,

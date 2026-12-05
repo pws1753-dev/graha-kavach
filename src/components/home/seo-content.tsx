@@ -1,10 +1,7 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { Container } from "@/components/ui/container";
-import { cn } from "@/lib/utils/cn";
+import { homeBuyingGuidePath, homeExtinguisherGuides } from "@/lib/seo/fire-extinguisher-guides";
 
 const linkClass = "font-medium text-primary underline underline-offset-4 hover:text-primary-hover";
 
@@ -19,21 +16,30 @@ function ComparisonTable({ headers, rows }: { headers: string[]; rows: string[][
   );
 }
 
-/** Long-form, answer-led home-page content. It stays in the DOM for crawlers and is optional for readers. */
 export function HomeSeoContent() {
-  const [open, setOpen] = useState(false);
-
   return (
     <section className="bg-background py-16 lg:py-20" aria-labelledby="home-fire-safety-guide">
       <Container width="wide">
         <div className="max-w-4xl">
           <p className="text-sm font-medium tracking-[0.16em] text-primary uppercase">Home fire safety guide</p>
           <h2 id="home-fire-safety-guide" className="mt-3 text-2xl leading-[1.2] font-medium tracking-[-0.02em] text-foreground lg:text-3xl">What Is the Best Fire Extinguisher for Home in India?</h2>
-          <p className="mt-4 text-[15px] leading-7 text-foreground-muted">For most homes, an ABC dry powder extinguisher is the most versatile first-response option. Graha Kavach pairs it with a fire blanket and an automatic fire ball so the kitchen and unattended risk points have a dedicated tool too.</p>
+          <p className="mt-4 text-[15px] leading-7 text-foreground-muted">Choose a home fire extinguisher by the fire rating on the label, the risks in each room and the weight an adult can comfortably handle. A 2 kg ABC dry powder model is one option for common household risks. Cooking-oil fires and other specific hazards need equipment rated for those risks.</p>
+          <Link href={homeBuyingGuidePath} className={`mt-3 inline-block ${linkClass}`}>
+            Read the home fire extinguisher buying guide for India
+          </Link>
+          <ul className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+            {homeExtinguisherGuides.map(({ path, title }) => (
+              <li key={path}><Link href={path} className={linkClass}>{title}</Link></li>
+            ))}
+          </ul>
         </div>
 
-        <div className="relative mt-5">
-          <div className={cn("gk-prose overflow-hidden text-[15px] leading-7 text-foreground-muted", !open && "max-h-[340px]")}>
+        <details className="group mt-6">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-primary">
+            Compare extinguisher types and kit contents
+            <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="gk-prose text-[15px] leading-7 text-foreground-muted">
             <ComparisonTable headers={["Extinguisher type", "Common uses", "Home suitability"]} rows={[
               ["ABC dry powder", "Wood, cloth, paper, flammable liquids and LPG", "A practical all-round option"],
               ["CO₂", "Electrical equipment and flammable liquids", "Useful for specific risks, not soft furnishings"],
@@ -79,7 +85,7 @@ export function HomeSeoContent() {
             <p>Leave and call emergency services if the fire is taller than you, spreading or filling the room with smoke.</p>
 
             <h3>How much does a home fire safety kit cost?</h3>
-            <p>Graha Kavach combines the extinguisher, fire ball, blanket and mounting hardware in one kit for ₹2,499, with free delivery. You can book Cash on Delivery with ₹199 online and pay the balance on delivery.</p>
+            <p>See the <Link href="/fire-safety-kit" className={linkClass}>kit’s current price and payment options</Link>. The kit combines the extinguisher, fire ball, blanket and mounting hardware.</p>
 
             <h3>Do you deliver across India?</h3>
             <p>Yes. Graha Kavach delivers across India with tracking. Orders are normally dispatched within one working day and delivery timing depends on the destination. For help before ordering, <Link href="/contact" className={linkClass}>contact our team</Link>.</p>
@@ -89,14 +95,9 @@ export function HomeSeoContent() {
 
             <h3>Get a fire extinguisher for home before you need it</h3>
             <p>Mount the equipment, show the people at home where it is, and check its visible condition regularly. The day an extinguisher is needed is not the day to buy or learn to use one.</p>
-            <Link className="mt-2 inline-flex font-semibold text-primary underline underline-offset-4" href="/fire-safety-kit">Buy Fire Extinguisher for Home – ₹2,499</Link>
+            <Link className="mt-2 inline-flex font-semibold text-primary underline underline-offset-4" href="/fire-safety-kit">Shop the 3-in-1 Home Fire Safety Kit</Link>
           </div>
-          {!open ? <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background to-transparent" /> : null}
-        </div>
-
-        <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-          {open ? "Show less" : "Read more"}<ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
-        </button>
+        </details>
       </Container>
     </section>
   );

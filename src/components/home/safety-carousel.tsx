@@ -88,17 +88,18 @@ export function SafetyCarousel({
   );
 
   const count = slides.length;
-  const loop = count > 1;
-  const clones = count;
+  // The server sends each real slide once. The browser adds the loop padding.
+  const loop = mounted && count > 1;
+  const clones = loop ? Math.min(3, count) : 0;
 
   const extended = useMemo(() => {
     if (!loop) return slides;
     return [
-      ...slides.map((slide, i) => ({ ...slide, key: `${slide.key}-pre-${i}` })),
+      ...slides.slice(-clones).map((slide, i) => ({ ...slide, key: `${slide.key}-pre-${i}` })),
       ...slides,
-      ...slides.map((slide, i) => ({ ...slide, key: `${slide.key}-post-${i}` })),
+      ...slides.slice(0, clones).map((slide, i) => ({ ...slide, key: `${slide.key}-post-${i}` })),
     ];
-  }, [slides, loop]);
+  }, [slides, loop, clones]);
 
   const posRef = useRef(clones);
 
@@ -339,7 +340,7 @@ export function SafetyCarousel({
           }}
         >
           {extended.map((slide, position) => {
-            const realIndex = position % count;
+            const realIndex = (position - clones + count) % count;
             return (
               <li
                 key={slide.key}

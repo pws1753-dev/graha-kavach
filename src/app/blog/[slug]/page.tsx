@@ -9,6 +9,7 @@ import { BlogCard } from "@/components/blog/blog-card";
 
 import { buildSeoMetadata } from "@/lib/seo/metadata";
 import { cleanPostContent, extractFaqs } from "@/lib/wordpress/post-content";
+import { homeBuyingGuidePath, homeExtinguisherGuides } from "@/lib/seo/fire-extinguisher-guides";
 import {
   BLOG_AUTHOR,
   buildArticleSchema,
@@ -73,6 +74,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const showCategory = Boolean(primaryCategory) && categoryName.trim().toLowerCase() !== "blog";
 
   const relatedPosts = await getRelatedPosts(categorySlug, post.slug, 3);
+  const postPath = `/blog/${post.slug}`;
+  const isBuyingGuide = postPath === homeBuyingGuidePath;
+  const isTopicGuide = homeExtinguisherGuides.some(({ path }) => path === postPath);
+  const articleHtml = cleanPostContent(post.content, post.slug);
 
   const articleSchema = buildArticleSchema({
     title: cleanTitle,
@@ -95,7 +100,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   void _organizationContext;
   void _breadcrumbContext;
   // FAQPage from the visible FAQ section: AI search reads it even where Google shows no rich result.
-  const faqSchema = buildFaqSchema(extractFaqs(cleanPostContent(post.content, post.slug)));
+  const faqSchema = buildFaqSchema(extractFaqs(articleHtml));
   const faqNode = faqSchema ? (({ "@context": _faqContext, ...node }) => (void _faqContext, node))(faqSchema) : null;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -103,7 +108,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   };
 
   return (
-    <article className="bg-background py-10 md:py-16">
+    <article id="main" className="bg-background py-10 md:py-16">
       {/* Inject JSON-LD */}
       <script
         type="application/ld+json"
@@ -201,9 +206,30 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         <div className="mt-10">
           <div
             className="gk-article"
-            dangerouslySetInnerHTML={{ __html: cleanPostContent(post.content, post.slug) }}
+            dangerouslySetInnerHTML={{ __html: articleHtml }}
           />
         </div>
+
+        {isBuyingGuide ? (
+          <nav aria-labelledby="extinguisher-topics" className="mt-10 border-t border-border pt-8">
+            <h2 id="extinguisher-topics" className="text-xl font-semibold">Choose by size, rating, price or room</h2>
+            <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+              {homeExtinguisherGuides.map(({ path, title, description }) => (
+                <li key={path}>
+                  <Link href={path} className="text-primary underline underline-offset-4">{title}</Link>
+                  <p className="mt-1 text-sm text-foreground-muted">{description}</p>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : isTopicGuide ? (
+          <p className="mt-8 text-sm text-foreground-muted">
+            Comparing your options? See the{" "}
+            <Link href={homeBuyingGuidePath} className="text-primary underline underline-offset-4">
+              home fire extinguisher buying guide for India
+            </Link>.
+          </p>
+        ) : null}
 
         {/* Author / Verification Footer Card */}
         <div className="mt-12 rounded-xl border border-border bg-background-subtle p-6 sm:p-8">

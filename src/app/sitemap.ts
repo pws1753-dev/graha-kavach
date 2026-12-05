@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/config/site";
 import { getAllPosts, getCmsPages } from "@/lib/wordpress/adapters";
+import { retiredHomeBuyingGuidePath } from "@/lib/seo/fire-extinguisher-guides";
 
 /**
  * Every URL that should be indexed, built from WordPress on each request cycle,
@@ -36,10 +37,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((url) => !known.has(url))
     .map((url) => ({ url }));
 
-  const postPages: MetadataRoute.Sitemap = posts.map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: new Date(post.modified || post.date),
-  }));
+  const postPages: MetadataRoute.Sitemap = posts
+    .filter((post) => `/blog/${post.slug}` !== retiredHomeBuyingGuidePath && post.seo?.metaRobotsNoindex !== "noindex")
+    .map((post) => ({
+      url: `${baseUrl}/blog/${post.slug}`,
+      lastModified: new Date(post.modified || post.date),
+    }));
 
   return [...staticPages, ...policyPages, ...postPages];
 }

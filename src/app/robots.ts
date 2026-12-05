@@ -19,6 +19,9 @@ export default function robots(): MetadataRoute.Robots {
           "/track-order",
           "/api/",
         ],
+        other: {
+          "Content-Signal": "search=yes, ai-input=yes, ai-train=no",
+        },
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

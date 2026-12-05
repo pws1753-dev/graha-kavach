@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { SafetyCarousel } from "@/components/home/safety-carousel";
 import { buildSeoMetadata } from "@/lib/seo/metadata";
+import { homeBuyingGuidePath } from "@/lib/seo/fire-extinguisher-guides";
 import { buildBreadcrumbSchema, buildFaqSchema, buildOrganizationSchema } from "@/lib/seo/structured-data";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,7 +40,7 @@ const faqs: Array<{ q: string; a: string; link?: { text: string; href: string } 
     a: "For most Indian homes, a 2 kg ABC dry powder extinguisher is the recommended choice, because it covers ordinary, oil, gas and electrical fires. For a full comparison, read our best fire extinguisher for home in India guide.",
     link: {
       text: "best fire extinguisher for home in India",
-      href: "/blog/best-fire-extinguisher-for-home-in-india-types-size-guide",
+      href: homeBuyingGuidePath,
     },
   },
   {
