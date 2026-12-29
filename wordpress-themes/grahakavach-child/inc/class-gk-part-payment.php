@@ -1,31 +1,16 @@
 <?php
 /**
- * Plugin Name:       Graha Kavach Part Payment & Invoice
- * Plugin URI:        https://grahakavach.in
- *Description:       Shows Cash on Delivery orders that took an online advance as part-paid: "Paid online" and "Balance due on delivery" in wp-admin, emails, the thank-you page and the PDF invoice (PDF Invoices & Packing Slips by WP Overnight).
- * Version:           1.2.0
- * Requires at least: 6.2
- * Requires PHP:      7.4
- * Author:            Graha Kavach
- * License:           GPL-2.0-or-later
- * Text Domain:       grahakavach-part-payment
+ * Part payment: Cash on Delivery orders that took an online advance.
  *
- * The storefront records the advance on the order as `_cod_advance_paid` (rupees,
- * written once Razorpay confirms it) and `_cod_advance_minor` (paise, pinned when
- * the order is created). This plugin only reads those; it never changes amounts.
- *
- * @package GrahaKavach\PartPayment
+ * The storefront records the advance as `_cod_advance_paid` (rupees, written once
+ * Razorpay confirms it) and `_cod_advance_minor` (paise, pinned at order creation).
+ * This class only reads those; it never changes amounts.
  */
 
 declare( strict_types = 1 );
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
-}
-
-// Keep order/payment functions available even during an interrupted plugin upload.
-if ( is_readable( __DIR__ . '/includes/class-gk-sales-tools.php' ) ) {
-	require_once __DIR__ . '/includes/class-gk-sales-tools.php';
 }
 
 final class GK_Part_Payment {
@@ -99,9 +84,6 @@ final class GK_Part_Payment {
 		add_action( 'woocommerce_order_status_completed', array( __CLASS__, 'restore_advance_time' ), 99 );
 		add_action( 'admin_init', array( __CLASS__, 'repair_shipped_orders' ) );
 
-		// PDF Invoices & Packing Slips (WP Overnight).
-		add_action( 'wpo_wcpdf_after_order_details', array( __CLASS__, 'invoice_summary' ), 10, 2 );
-		add_filter( 'wpo_wcpdf_custom_styles', array( __CLASS__, 'invoice_styles' ), 10, 2 );
 	}
 
 	/** Remember when the advance arrived (the first time the order reaches Processing with one). */
@@ -294,66 +276,4 @@ final class GK_Part_Payment {
 		);
 	}
 
-	/** Payment summary box on the PDF invoice, under the item list. */
-	public static function invoice_summary( $document_type, $order ): void {
-		if ( 'invoice' !== $document_type ) {
-			return;
-		}
-		$state = self::state( $order );
-		if ( '' === $state ) {
-			return;
-		}
-		$advance = self::advance( $order );
-		?>
-		<div class="gk-pay-box <?php echo esc_attr( 'gk-pay-' . $state ); ?>">
-			<?php if ( 'part' === $state ) : ?>
-				<strong><?php esc_html_e( 'PART PAYMENT', 'grahakavach-part-payment' ); ?></strong><br>
-				<?php
-				echo wp_kses_post(
-					sprintf(
-						/* translators: 1: advance amount, 2: balance amount */
-						__( 'Received: %1$s (paid online). Pending: %2$s - please pay in cash to the delivery person.', 'grahakavach-part-payment' ),
-						wc_price( $advance, array( 'currency' => $order->get_currency() ) ),
-						wc_price( self::balance( $order ), array( 'currency' => $order->get_currency() ) )
-					)
-				);
-				?>
-			<?php elseif ( 'paid' === $state ) : ?>
-				<strong><?php esc_html_e( 'PAID IN FULL', 'grahakavach-part-payment' ); ?></strong><br>
-				<?php esc_html_e( 'Advance received online, balance collected on delivery. Thank you!', 'grahakavach-part-payment' ); ?>
-			<?php else : ?>
-				<strong><?php esc_html_e( 'CASH ON DELIVERY', 'grahakavach-part-payment' ); ?></strong><br>
-				<?php
-				echo wp_kses_post(
-					sprintf(
-						/* translators: %s: order total */
-						__( 'Please pay %s in cash on delivery.', 'grahakavach-part-payment' ),
-						wc_price( (float) $order->get_total(), array( 'currency' => $order->get_currency() ) )
-					)
-				);
-				?>
-			<?php endif; ?>
-		</div>
-		<?php
-	}
-
-	public static function invoice_styles( $css, $document = null ) {
-		return $css . '
-			.gk-pay-box { margin: 14px 0; padding: 10px 14px; border: 1px solid #d1d5db; border-left: 4px solid #b45309; font-size: 9pt; line-height: 1.5; }
-			.gk-pay-box.gk-pay-paid { border-left-color: #15803d; }
-			.gk-pay-box.gk-pay-cod { border-left-color: #1d4ed8; }
-			.gk-pay-box strong { font-size: 10pt; }
-			tr.gk_advance_paid td, tr.gk_balance_due td { font-weight: bold; }
-		';
-	}
 }
-
-add_action(
-	'plugins_loaded',
-	static function (): void {
-		if ( class_exists( 'WooCommerce' ) ) {
-			GK_Part_Payment::init();
-			if ( class_exists( 'GK_Sales_Tools' ) ) { GK_Sales_Tools::init(); }
-		}
-	}
-);

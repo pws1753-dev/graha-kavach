@@ -55,3 +55,6 @@ backups/
 .local/order-repair/
 .local/mcp/
 .local/
+
+# Dompdf for the WordPress child theme (download, do not commit)
+wordpress-themes/*/vendor/

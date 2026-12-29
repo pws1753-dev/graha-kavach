@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { serverEnv } from "@/lib/env";
-import { escapeHtml, sendEmail } from "@/lib/email/resend";
+import { emailCopy, emailTemplate } from "@/lib/email/templates";
+import { sendEmail } from "@/lib/email/resend";
 import { extractClientContext, sendMetaCapiEvent } from "@/lib/analytics/meta-capi";
 
 const BUSINESS_TYPES = [
@@ -114,19 +115,20 @@ export async function POST(req: Request) {
       );
     }
 
-    const safe = (value: string) => escapeHtml(value).replace(/\n/g, "<br>");
+    const copy = await emailCopy();
     await Promise.allSettled([
       sendEmail({
         to: serverEnv().CONTACT_NOTIFY_EMAIL,
         replyTo: data.email || undefined,
         subject: `New dealer enquiry: ${data.name}, ${data.city}`.replace(/[\r\n]+/g, " "),
-        html: `<p><b>${escapeHtml(data.name)}</b> applied to become a dealer.</p><p>${safe(lines.join("\n"))}</p>`,
+        ...emailTemplate(copy, copy.application, data.name, lines.join("\n"), true),
       }),
       data.email
         ? sendEmail({
             to: data.email,
             subject: "We received your dealer enquiry - Graha Kavach",
-            html: `<p>Hi ${escapeHtml(data.name)},</p><p>Thank you for your interest in becoming a Graha Kavach dealer. Our team will call you shortly to share dealer pricing and terms.</p><p>Regards,<br>Team Graha Kavach</p>`,
+            replyTo: copy.support,
+            ...emailTemplate(copy, "Dealer enquiry received", `Hi ${data.name},\n\n${copy.dealer}`, `Business type: ${data.type}\nCity: ${data.city}`),
           })
         : Promise.resolve(false),
       // Server-side Lead with hashed contact details: better ad matching than the browser event alone.
