@@ -6,7 +6,7 @@ final class GK_Documents {
 		'seller' => 'Seller name', 'address' => 'Seller address', 
 		'copy_label' => 'Invoice copy label',
 		'phone' => 'Support phone / WhatsApp',
-		'gst' => 'Seller GSTIN', 'pan' => 'PAN', 'hsn' => 'Default HSN (only if shared by all items)',
+		'gst' => 'Seller GSTIN', 'pan' => 'PAN', 'rate' => 'GST rate % (prices include GST; used when the order has no tax)', 'hsn' => 'Default HSN (only if shared by all items)',
 		'signer' => 'Authorised signatory', 'note' => 'Invoice note',
 		'support' => 'Support email', 'footer' => 'Email footer',
 		'contact' => 'Contact confirmation', 'dealer' => 'Dealer confirmation',
@@ -19,7 +19,7 @@ final class GK_Documents {
 		'inquiry' => 'New customer enquiry', 'application' => 'New dealer application',
 	];
 
-	const DEFAULTS = [ 'copy_label' => 'Original for Recipient', 'logo_id' => '', 'signature_id' => '', 'attach' => [] ];
+	const DEFAULTS = [ 'copy_label' => 'Original for Recipient', 'logo_id' => '', 'signature_id' => '', 'attach' => [], 'rate' => '18' ];
 	// Customer emails that may carry the invoice.
 	const ATTACHABLE = [ 'customer_processing_order' => 'Order confirmation', 'customer_completed_order' => 'Shipped', 'customer_delivered_order' => 'Delivered' ];
 	const STATES = [
@@ -122,7 +122,7 @@ final class GK_Documents {
 		$s = self::settings();
 		echo '<div class="wrap"><h1>Documents &amp; Emails</h1><form method="post" enctype="multipart/form-data">';
 		wp_nonce_field( 'gk_documents' );
-		echo '<h2>Tax invoice</h2><p>Blank seller name and address use the site name and the WooCommerce store address. Use verified tax details only. The HSN field on each product overrides the default. GST columns come from WooCommerce tax rates. Changes also affect reprints.</p>';
+		echo '<h2>Tax invoice</h2><p>Blank seller name and address use the site name and the WooCommerce store address. Use verified tax details only. The HSN field on each product overrides the default. GST amounts come from WooCommerce tax rates; orders without tax are split from the inclusive price at the GST rate below. CGST + SGST or IGST follows the GSTIN state and the place of supply. Changes also affect reprints.</p>';
 		foreach ( self::FIELDS as $key => $label ) {
 			if ( 'support' === $key ) {
 				echo '<h2>Email templates</h2><p>Public text for website emails. Support and footer also appear in WooCommerce HTML emails. <a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=email' ) ) . '">Edit individual WooCommerce notifications</a></p>';

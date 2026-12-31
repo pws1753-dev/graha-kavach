@@ -7,7 +7,6 @@ $invoice = $this->get_number();
 $date    = $this->get_date();
 $created = $order->get_date_created();
 $paid    = $order->get_date_paid() ?: $created;
-$taxes   = $order->get_taxes();
 $paise   = (int) round( $total * 100 );
 $origin  = explode( ':', (string) get_option( 'woocommerce_default_country', 'IN:RJ' ) )[1] ?? '';
 $billed  = $order->get_billing_state();
@@ -60,31 +59,47 @@ $sign    = GK_Documents::image( (int) $s['signature_id'] );
 <table class="items" style="table-layout:fixed;font-size:8.8pt;margin-top:12pt">
 <thead><tr>
 <th style="width:4.2%">Sl.<br>No</th><th style="width:41%;vertical-align:middle">Description</th><th style="width:9%">Unit<br>Price</th><th style="width:4.6%;vertical-align:middle">Qty</th>
-<th style="width:9%">Net<br>Amount</th><th style="width:5%">Tax<br>Rate</th><th style="width:6%">Tax<br>Type</th><th style="width:9%">Tax<br>Amount</th><th style="width:10%">Total<br>Amount</th>
+<th style="width:9%">Taxable<br>Amount</th><th style="width:5%">Tax<br>Rate</th><th style="width:6%">Tax<br>Type</th><th style="width:9%">Tax<br>Amount</th><th style="width:10%">Total<br>Amount</th>
 </tr></thead>
 <tbody>
 <?php
-$i = 0;
+$i           = 0;
+$tax_total   = 0.0;
+$default     = $gst ? (float) $s['rate'] : 0.0;
+$untaxed     = (float) $order->get_total_tax() <= 0;
+$supply_code = GK_Documents::state_code( $state );
+$intra       = '' === $supply_code || substr( (string) $gst, 0, 2 ) === $supply_code;
 foreach ( $order->get_items( [ 'line_item', 'fee', 'shipping' ] ) as $item ) :
 	$is_product  = $item->is_type( 'line_item' );
 	$is_shipping = $item->is_type( 'shipping' );
 	$net         = (float) $item->get_total();
 	$tax         = (float) $item->get_total_tax();
 	if ( $is_shipping && ! $net && ! $tax ) { continue; }
+	$rate = $tax && $net ? round( $tax / $net * 100, 1 ) : 0.0;
+	// Orders saved without tax: the price already includes GST, so split it out.
+	if ( $untaxed && $default > 0 ) {
+		$rate  = $default;
+		$gross = $net;
+		$net   = round( $gross / ( 1 + $rate / 100 ), 2 );
+		$tax   = round( $gross - $net, 2 );
+	}
+	$tax_total += $tax;
 	$product = $is_product ? $item->get_product() : false;
 	$hsn     = $product ? ( $product->get_meta( '_hsn_code' ) ?: $s['hsn'] ) : '';
 	$qty     = $is_product ? $item->get_quantity() : 1;
 	$rates   = [];
 	$types   = [];
 	$amounts = [];
-	foreach ( $item->get_taxes()['total'] ?? [] as $id => $amount ) {
-		if ( '' === $amount ) { continue; }
-		foreach ( $taxes as $rate ) {
-			if ( (int) $rate->get_rate_id() !== (int) $id ) { continue; }
-			$percent   = $rate->get_rate_percent();
-			$rates[]   = is_numeric( $percent ) ? (float) $percent . '%' : '';
-			$types[]   = preg_replace( '/[\s\d.%-]+$/', '', $rate->get_label() );
-			$amounts[] = $money( $amount );
+	if ( $rate ) {
+		if ( $intra ) {
+			$half    = round( $tax / 2, 2 );
+			$rates   = [ ( $rate / 2 ) . '%', ( $rate / 2 ) . '%' ];
+			$types   = [ 'CGST', 'SGST' ];
+			$amounts = [ $money( $half ), $money( $tax - $half ) ];
+		} else {
+			$rates   = [ $rate . '%' ];
+			$types   = [ 'IGST' ];
+			$amounts = [ $money( $tax ) ];
 		}
 	}
 	?>
@@ -104,7 +119,7 @@ foreach ( $order->get_items( [ 'line_item', 'fee', 'shipping' ] ) as $item ) :
 <?php endforeach; ?>
 <tr>
 <td colspan="7"><b>TOTAL:</b></td>
-<td class="shade"><?= $money( $order->get_total_tax() ) ?></td>
+<td class="shade"><?= $money( $tax_total ) ?></td>
 <td class="shade"><?= $money( $total ) ?></td>
 </tr>
 </tbody>
